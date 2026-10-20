@@ -90,7 +90,7 @@ class ManagementMonitoringController extends Controller
 
         return redirect()
             ->route('monitoring.index')
-            ->with('success', 'Hasil diagnosa diabaikan.');
+            ->with('success', 'Hasil diagnosa diabaikan.'); 
     }
 
     /**
