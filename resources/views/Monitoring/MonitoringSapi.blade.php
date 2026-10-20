@@ -205,7 +205,7 @@
     .mon-count {
         background: var(--border);
         color: var(--text-secondary);
-        font-size: 11px;
+        font-size: 11px; 
         font-weight: 600;
         padding: 1px 7px;
         border-radius: 20px;
