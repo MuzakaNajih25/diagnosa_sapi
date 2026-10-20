@@ -76,7 +76,7 @@ Route::middleware('cek.session')->group(function () {
     Route::prefix('peternak')->name('peternak.')->group(function () {
         Route::get('/',        [ManagementPeternakController::class, 'index'])->name('index');
         Route::post('/',       [ManagementPeternakController::class, 'store'])->name('store');
-        Route::put('/{id}',    [ManagementPeternakController::class, 'update'])->name('update');
+        Route::put('/{id}',    [ManagementPeternakController::class, 'update'])->name('update'); 
         Route::delete('/{id}', [ManagementPeternakController::class, 'destroy'])->name('destroy');
     });
 
