@@ -751,7 +751,7 @@ document.addEventListener('keydown', function (e) {
     // simpan salinan elemen aslinya biar bisa dimunculkan lagi kalau layar diperkecil
     var placeholder = document.createComment('topbar-hamburger-placeholder');
     var btnAsli = btn;
-    var terpasang = true;
+    var terpasang = true; 
 
     function update() {
         var mobile = window.innerWidth <= BATAS_MOBILE;
