@@ -102,7 +102,8 @@ class ManagementMonitoringController extends Controller
             ->where('id', $sapiId)
             ->update(['status_kesehatan' => 'sehat', 'updated_at' => now()]);
 
-        return redirect()
+        return redirect() 
+        
             ->route('monitoring.index')
             ->with('success', 'Sapi ditandai sembuh.');  
     }
