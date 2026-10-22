@@ -429,7 +429,7 @@ window.UATable = window.UATable || (function () {
             </div>
         </div>
     @endif
-
+ 
     <div class="ua-info-row">
         <span class="ua-info-text" id="{{ $id }}Info">Showing data...</span>
     </div>
