@@ -412,7 +412,7 @@ window.UATable = window.UATable || (function () {
                 <i class="ti ti-plus"></i> {{ $addLabel }}   
             </button>
         @endif
-    </div>
+    </div> 
 
     @if($hasFilters)
         <div class="ua-filter-panel open" id="{{ $id }}FilterPanel">
