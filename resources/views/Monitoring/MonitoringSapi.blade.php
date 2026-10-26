@@ -209,7 +209,7 @@
         font-weight: 600;
         padding: 1px 7px;
         border-radius: 20px;
-        min-width: 18px;
+        min-width: 18px; 
         text-align: center;
     }
     .mon-tab-btn.active .mon-count { background: rgba(59,130,246,0.14); color: #3b82f6; }
