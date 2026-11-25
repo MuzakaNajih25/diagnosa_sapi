@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UsersAccessController;
 use App\Http\Controllers\ManagementPenyakitController;
 use App\Http\Controllers\ManagementGejalaController;
@@ -20,7 +21,9 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::middleware('cek.session')->group(function () {
 
     Route::get('/', fn() => redirect()->route('dashboard'));
-    Route::get('/dashboard', fn() => view('pages.dashboard'))->name('dashboard');
+
+    // ==== DASHBOARD (sudah connect ke DashboardController) ==== //
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('pakar')->name('pakar.')->group(function () {
         Route::get('/', fn() => view('pages.dashboard'))->name('index');
@@ -76,7 +79,7 @@ Route::middleware('cek.session')->group(function () {
     Route::prefix('peternak')->name('peternak.')->group(function () {
         Route::get('/',        [ManagementPeternakController::class, 'index'])->name('index');
         Route::post('/',       [ManagementPeternakController::class, 'store'])->name('store');
-        Route::put('/{id}',    [ManagementPeternakController::class, 'update'])->name('update'); 
+        Route::put('/{id}',    [ManagementPeternakController::class, 'update'])->name('update');
         Route::delete('/{id}', [ManagementPeternakController::class, 'destroy'])->name('destroy');
     });
 
@@ -102,5 +105,4 @@ Route::middleware('cek.session')->group(function () {
         Route::delete('/useraccess/{id}', [UsersAccessController::class, 'destroy'])->name('useraccess.destroy');
     });
 
-}); 
- 
+});
