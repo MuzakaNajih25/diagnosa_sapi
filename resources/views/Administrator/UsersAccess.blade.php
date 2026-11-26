@@ -73,6 +73,7 @@
         font-size: 12px; font-weight: 600; color: #6b7280;
         margin-bottom: 6px; display: block;
     }
+    .ua-form-label .opt { font-weight: 500; color: #a0aec0; }
     .ua-form-select, .ua-form-input {
         width: 100%; padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 8px;
         font-size: 13px; font-family: inherit; color: #374151; background: #fff;
@@ -127,7 +128,9 @@
     .ua-data-table thead th:last-child { border-right: none; }
     .ua-data-table thead th:first-child,
     .ua-data-table thead th:nth-child(2),
-    .ua-data-table thead th:nth-child(3) { text-align: left; }
+    .ua-data-table thead th:nth-child(3),
+    .ua-data-table thead th:nth-child(4),
+    .ua-data-table thead th:nth-child(5) { text-align: left; }
 
     .ua-data-table thead th.sortable {
         cursor: pointer; user-select: none; position: relative;
@@ -146,13 +149,16 @@
     .ua-data-table tbody td:last-child { border-right: none; }
     .ua-data-table tbody td:first-child,
     .ua-data-table tbody td:nth-child(2),
-    .ua-data-table tbody td:nth-child(3) { text-align: left; }
+    .ua-data-table tbody td:nth-child(3),
+    .ua-data-table tbody td:nth-child(4),
+    .ua-data-table tbody td:nth-child(5) { text-align: left; }
 
     .ua-data-table tbody tr:nth-child(even) { background: #fbfcfd; }
     .ua-data-table tbody tr:hover { background: #f3f7ff; }
     .ua-data-table tbody tr:last-child td { border-bottom: none; }
 
     .ua-cell-text { font-size: 13.5px; color: #4b5563; }
+    .ua-cell-empty { color: #c4c9d0; }
 
     /* Pills */
     .ua-role-badge {
@@ -208,6 +214,9 @@
         overflow: hidden;
         animation: ua-modal-in 0.2s ease;
     }
+    /* Form add/edit lebih tinggi karena ada kolom profil: biar bisa di-scroll */
+    #modalOverlay .ua-modal-box { max-height: 92vh; display: flex; flex-direction: column; }
+    #modalOverlay .ua-modal-body { overflow-y: auto; }
     @keyframes ua-modal-in {
         from { opacity: 0; transform: translateY(8px) scale(0.98); }
         to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -227,6 +236,10 @@
     .ua-modal-footer {
         padding: 14px 20px; border-top: 1px solid #eef0f2;
         display: flex; justify-content: flex-end; gap: 8px; background: #f9fafb;
+    }
+    .ua-form-section {
+        font-size: 11.5px; font-weight: 700; color: #9ca3af; letter-spacing: .6px;
+        text-transform: uppercase; margin: 4px 0 12px; padding-top: 14px; border-top: 1px dashed #e5e7eb;
     }
 
     .ua-role-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
@@ -418,6 +431,8 @@
                         <th style="width:50px;">No.</th>
                         <th class="sortable" data-key="nama" onclick="sortTable('nama')">Nama Pengguna<span class="ua-sort-icon">⇅</span></th>
                         <th class="sortable" data-key="email" onclick="sortTable('email')">Email<span class="ua-sort-icon">⇅</span></th>
+                        <th class="sortable" data-key="jabatan" onclick="sortTable('jabatan')">Jabatan<span class="ua-sort-icon">⇅</span></th>
+                        <th class="sortable" data-key="instansi" onclick="sortTable('instansi')">Instansi<span class="ua-sort-icon">⇅</span></th>
                         <th class="sortable" data-key="role" onclick="sortTable('role')" style="width:120px;">Role<span class="ua-sort-icon">⇅</span></th>
                         <th class="sortable" data-key="status" onclick="sortTable('status')" style="width:110px;">Status<span class="ua-sort-icon">⇅</span></th>
                         <th style="width:100px;">Actions</th>
@@ -467,7 +482,7 @@
                 </div>
             </div>
 
-            <div>
+            <div style="margin-bottom:18px;">
                 <label class="ua-form-label" style="margin-bottom:8px;">Role <span style="color:#ef4444;">*</span></label>
                 <div class="ua-role-grid" id="roleGrid">
                     <div class="ua-role-card user" data-role="0" onclick="selectRole(0)">
@@ -482,6 +497,30 @@
                         <i class="ti ti-shield-check"></i>
                         <div class="rn">Admin</div><div class="rl">Level 2</div>
                     </div>
+                </div>
+            </div>
+
+            {{-- Data profil: semua opsional (boleh dikosongkan) --}}
+            <div class="ua-form-section">Data Profil (opsional)</div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;">
+                <div>
+                    <label class="ua-form-label">Jabatan <span class="opt">(opsional)</span></label>
+                    <input type="text" class="ua-form-input" id="inputJabatan" placeholder="Contoh: Dokter Hewan" maxlength="100">
+                </div>
+                <div>
+                    <label class="ua-form-label">Instansi <span class="opt">(opsional)</span></label>
+                    <input type="text" class="ua-form-input" id="inputInstansi" placeholder="Contoh: Dinas Peternakan" maxlength="100">
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                <div>
+                    <label class="ua-form-label">No. HP <span class="opt">(opsional)</span></label>
+                    <input type="text" class="ua-form-input" id="inputNoHp" placeholder="08xxxxxxxxxx" maxlength="20">
+                </div>
+                <div>
+                    <label class="ua-form-label">Wilayah <span class="opt">(opsional)</span></label>
+                    <input type="text" class="ua-form-input" id="inputWilayah" placeholder="Contoh: Jawa Timur" maxlength="100">
                 </div>
             </div>
         </div>
@@ -542,6 +581,13 @@ const roleConfig = {
 };
 
 window.addEventListener('DOMContentLoaded', () => renderTable());
+
+// Escape teks dari database sebelum dimasukkan ke HTML
+function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, function(c) {
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+}
 
 function toggleFilterPanel() {
     const panel = document.getElementById('filterPanel');
@@ -605,10 +651,10 @@ function applySort() {
         if (typeof va === 'number' && typeof vb === 'number') {
             return sortDir === 'asc' ? va - vb : vb - va;
         }
-        va = String(va).toLowerCase();
-        vb = String(vb).toLowerCase();  
-        return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va); 
-    });   
+        va = String(va ?? '').toLowerCase();
+        vb = String(vb ?? '').toLowerCase();
+        return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
 }
 
 function updateSortIcons() {
@@ -621,7 +667,11 @@ function updateSortIcons() {
         } else {
             icon.textContent = '⇅';
         }
-    }); 
+    });
+}
+
+function cellOrDash(v) {
+    return v ? '<span class="ua-cell-text">' + esc(v) + '</span>' : '<span class="ua-cell-empty">-</span>';
 }
 
 function renderTable() {
@@ -636,7 +686,7 @@ function renderTable() {
         : 'Tidak ada data';
 
     if (!pageData.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:44px;color:#a0aec0;">' +
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:44px;color:#a0aec0;">' +
             '<i class="ti ti-inbox" style="font-size:34px;display:block;margin-bottom:10px;opacity:0.4;"></i>' +
             'Tidak ada data ditemukan</td></tr>';
         renderPagination(0);
@@ -647,8 +697,10 @@ function renderTable() {
         const rc = roleConfig[d.role] ?? roleConfig[0];
         return '<tr>' +
             '<td><span class="ua-cell-text">' + (start + i + 1) + '</span></td>' +
-            '<td><span class="ua-cell-text">' + d.nama + '</span></td>' +
-            '<td><span class="ua-cell-text">' + d.email + '</span></td>' +
+            '<td><span class="ua-cell-text">' + esc(d.nama) + '</span></td>' +
+            '<td><span class="ua-cell-text">' + esc(d.email) + '</span></td>' +
+            '<td>' + cellOrDash(d.jabatan) + '</td>' +
+            '<td>' + cellOrDash(d.instansi) + '</td>' +
             '<td>' +
                 '<span class="ua-role-badge" style="background:' + rc.bg + ';color:' + rc.color + ';">' +
                     '<i class="ti ' + rc.icon + '" style="font-size:11px;"></i> ' + rc.label +
@@ -717,6 +769,10 @@ function openModal(mode, id) {
     document.getElementById('inputNama').value     = '';
     document.getElementById('inputEmail').value    = '';
     document.getElementById('inputPassword').value = '';
+    document.getElementById('inputJabatan').value  = '';
+    document.getElementById('inputInstansi').value = '';
+    document.getElementById('inputNoHp').value     = '';
+    document.getElementById('inputWilayah').value  = '';
     document.getElementById('passEyeIcon').className = 'ti ti-eye';
     document.getElementById('inputPassword').type    = 'password';
     document.querySelectorAll('#roleGrid .ua-role-card').forEach(function(c) {
@@ -732,6 +788,10 @@ function openModal(mode, id) {
         document.getElementById('editId').value           = d.id;
         document.getElementById('inputNama').value        = d.nama;
         document.getElementById('inputEmail').value       = d.email;
+        document.getElementById('inputJabatan').value     = d.jabatan  ?? '';
+        document.getElementById('inputInstansi').value    = d.instansi ?? '';
+        document.getElementById('inputNoHp').value        = d.no_hp    ?? '';
+        document.getElementById('inputWilayah').value     = d.wilayah  ?? '';
         selectRole(d.role);
     } else {
         document.getElementById('modalTitle').textContent = 'Tambah User Access';
@@ -758,6 +818,14 @@ async function saveData() {
     const editId   = document.getElementById('editId').value;
     const isEdit   = !!editId;
 
+    // Data profil: boleh kosong -> dikirim null
+    const profil = {
+        jabatan : document.getElementById('inputJabatan').value.trim()  || null,
+        instansi: document.getElementById('inputInstansi').value.trim() || null,
+        no_hp   : document.getElementById('inputNoHp').value.trim()     || null,
+        wilayah : document.getElementById('inputWilayah').value.trim()  || null,
+    };
+
     if (!nama || !email || selectedRole === null) {
         showInfoAlert('error', 'Nama, email, dan role wajib diisi!');
         return;
@@ -773,11 +841,16 @@ async function saveData() {
         return;
     }
 
+    if (profil.no_hp && !/^[0-9+\-\s]{6,20}$/.test(profil.no_hp)) {
+        showInfoAlert('error', 'No. HP hanya boleh berisi angka (6-20 karakter)!');
+        return;
+    }
+
     const url    = isEdit ? '/administrator/useraccess/' + editId : '/administrator/useraccess';
     const method = isEdit ? 'PUT' : 'POST';
     const body   = isEdit
-        ? { nama, email, role: selectedRole }
-        : { nama, email, password, role: selectedRole };
+        ? Object.assign({ nama, email, role: selectedRole }, profil)
+        : Object.assign({ nama, email, password, role: selectedRole }, profil);
 
     try {
         const res  = await fetch(url, {
@@ -791,7 +864,7 @@ async function saveData() {
 
         if (isEdit) {
             const idx = allData.findIndex(function(x) { return x.id === editId; });
-            if (idx !== -1) allData[idx] = Object.assign({}, allData[idx], { nama, email, role: selectedRole });
+            if (idx !== -1) allData[idx] = Object.assign({}, allData[idx], { nama, email, role: selectedRole }, profil);
         } else {
             allData.push(data.user);
         }
@@ -863,4 +936,4 @@ function closeInfoAlert() {
     document.getElementById('infoAlertOverlay').classList.remove('show');
 }
 </script>
-@endpush 
+@endpush
