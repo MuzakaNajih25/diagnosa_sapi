@@ -10,9 +10,9 @@ class UsersAccessController extends Controller
 {
     // SESUAIKAN: arti angka role_users
     private const ROLE_LABEL = [
-        0 => 'Admin',
-        1 => 'Pakar',
-        2 => 'Peternak',
+        0 => 'Users',
+        1 => 'Dokter',
+        2 => 'Admin',
     ];
 
     // Kolom profil tambahan (semua boleh kosong)
