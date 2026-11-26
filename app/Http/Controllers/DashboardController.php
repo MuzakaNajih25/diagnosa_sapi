@@ -7,15 +7,15 @@ use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
-    // ========= SESUAIKAN (satu-satunya tempat mengatur role) =========
-    private const ROLE_ADMIN    = 0;
-    private const ROLE_PAKAR    = 1;
-    private const ROLE_PETERNAK = 2;
+    // ========= Arti angka tb_users.role_users (sama dengan form User Access) =========
+    private const ROLE_USER   = 0;   // Users (peternak)
+    private const ROLE_DOKTER = 1;   // Dokter / pakar
+    private const ROLE_ADMIN  = 2;   // Admin
 
     private const ROLE_LABEL = [
-        0 => 'Administrator',
-        1 => 'Pakar',
-        2 => 'Peternak',
+        0 => 'Users',
+        1 => 'Dokter',
+        2 => 'Administrator',
     ];
 
     // Hasil diagnosa dengan keyakinan >= angka ini masuk "Perlu Ditinjau" (persen)
