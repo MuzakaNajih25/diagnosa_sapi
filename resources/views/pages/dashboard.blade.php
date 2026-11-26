@@ -217,7 +217,7 @@
                 @forelse($userTerbaru as $u)
                     @php
                         $rl    = $roleMap[(int) $u->role_users] ?? '-';
-                        $rc    = [0 => ['#ede9fe','#6d28d9'], 1 => ['#dbeafe','#1d4ed8'], 2 => ['#dcfce7','#15803d']][(int) $u->role_users] ?? ['#f3f4f6','#6b7280'];
+                        $rc    = [2 => ['#ede9fe','#6d28d9'], 1 => ['#dbeafe','#1d4ed8'], 0 => ['#f3f4f6','#4b5563']][(int) $u->role_users] ?? ['#f3f4f6','#6b7280'];
                         $aktif = $u->status === 'active';
                         $ini   = collect(explode(' ', trim($u->nm_users)))->filter()->take(2)->map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
                         $gabung = !empty($u->created_at) ? \Carbon\Carbon::parse($u->created_at)->locale('id')->translatedFormat('d M Y') : '-';
