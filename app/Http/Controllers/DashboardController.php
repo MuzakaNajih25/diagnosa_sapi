@@ -18,8 +18,9 @@ class DashboardController extends Controller
         2 => 'Administrator',
     ];
 
-    // Hasil diagnosa dengan keyakinan >= angka ini masuk "Perlu Ditinjau" (persen)
-    private const AMBANG_TINJAU = 50;
+    // Hasil diagnosa dengan keyakinan >= angka ini (persen) wajib ditinjau.
+    // Harus SAMA dengan AMBANG_TINJAU di ManagementMonitoringController.
+    private const AMBANG_TINJAU = 75;
     // =================================================================
 
     public function index()
@@ -87,7 +88,7 @@ class DashboardController extends Controller
 
         // ---- Tab Perlu Ditinjau ----
         $ambangTinjau  = self::AMBANG_TINJAU;
-        $perluDitinjau = $this->ambilPerluDitinjau($roleAngka, $profil);
+        $perluDitinjau = $this->ambilPerluDitinjau();
 
         return view('pages.dashboard', compact(
             'totalUsers',
@@ -108,19 +109,60 @@ class DashboardController extends Controller
     }
 
     /**
-     * Daftar hasil diagnosa yang perlu ditinjau.
+     * Kasus yang perlu ditinjau admin, satu baris per KONSULTASI.
      *
-     * Aturan akses:
-     *  - Admin & Pakar : semua hasil dengan keyakinan >= AMBANG_TINJAU
-     *                    yang belum diputuskan (belum ditandai sakit / diabaikan)
-     *  - Peternak      : hanya hasil miliknya sendiri
+     * Syarat sebuah hasil masuk antrean:
+     *  - konsultasi itu memilih sapi (tb_konsultasi.sapi_id terisi)
+     *  - nilai_cf >= AMBANG_TINJAU
+     *  - status_review masih 'pending' (belum dikonfirmasi / diabaikan)
      *
-     * TODO: sambungkan ke tabel hasil konsultasi. Struktur tabelnya belum
-     * dikirim, jadi sementara mengembalikan koleksi kosong.
+     * Antrean ini sama dengan tab "Perlu Ditinjau" di halaman Monitoring;
+     * keputusan (Tandai Sakit / Abaikan) dilakukan di sana.
      */
-    private function ambilPerluDitinjau(int $roleAngka, $profil)
+    private function ambilPerluDitinjau()
     {
-        return collect();
+        if (!Schema::hasColumn('tb_konsultasi', 'sapi_id')
+            || !Schema::hasColumn('tb_konsultasi_hasil', 'status_review')) {
+            return collect();
+        }
+
+        $baris = DB::table('tb_konsultasi_hasil as h')
+            ->join('tb_konsultasi as k', 'k.id', '=', 'h.konsultasi_id')
+            ->join('tb_penyakit as p', 'p.id', '=', 'h.penyakit_id')
+            ->join('tb_sapi as s', 's.id', '=', 'k.sapi_id')      // inner join: hanya yang punya sapi
+            ->where('h.status_review', 'pending')
+            ->where('h.nilai_cf', '>=', self::AMBANG_TINJAU / 100)
+            ->select(
+                'h.id as hasil_id', 'h.konsultasi_id', 'h.nilai_cf', 'h.created_at',
+                'k.nama_pasien',
+                's.id as sapi_id', 's.nm_sapi', 's.jenis_kelamin', 's.warna',
+                'p.code_penyakit', 'p.nm_penyakit'
+            )
+            ->orderByDesc('h.created_at')
+            ->get();
+
+        // Satu konsultasi bisa punya beberapa penyakit >= ambang -> jadikan satu kartu.
+        return $baris
+            ->groupBy('konsultasi_id')
+            ->map(function ($rows) {
+                $teratas = $rows->sortByDesc('nilai_cf')->first();
+
+                return (object) [
+                    'konsultasi_id' => $teratas->konsultasi_id,
+                    'nama_pasien'   => $teratas->nama_pasien,
+                    'sapi_id'       => $teratas->sapi_id,
+                    'nm_sapi'       => $teratas->nm_sapi,
+                    'jenis_kelamin' => $teratas->jenis_kelamin,
+                    'warna'         => $teratas->warna,
+                    'nilai_cf'      => $teratas->nilai_cf,
+                    'code_penyakit' => $teratas->code_penyakit,
+                    'nm_penyakit'   => $teratas->nm_penyakit,
+                    'lainnya'       => $rows->count() - 1,
+                    'created_at'    => $teratas->created_at,
+                ];
+            })
+            ->sortByDesc('created_at')
+            ->values();
     }
 
     /**
