@@ -3,23 +3,24 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;   
+use Illuminate\Support\Facades\DB;
 
-class KonsultasiController extends Controller  
+class KonsultasiController extends Controller
 {
     private string $tableKonsultasi       = 'tb_konsultasi';
     private string $tableDetail           = 'tb_konsultasi_detail';
     private string $tableHasil            = 'tb_konsultasi_hasil';
-    private string $tablePenyakit         = 'tb_penyakit'; 
+    private string $tablePenyakit         = 'tb_penyakit';
     private string $tableGejala           = 'tb_gejala';
-    private string $tableRelasi           = 'tb_relasi'; 
- 
+    private string $tableRelasi           = 'tb_relasi';
+    private string $tableSapi             = 'tb_sapi';
+
     /**
      * Cache counter per prefix supaya generateId tidak query ulang
      * ke DB tiap dipanggil dalam satu request (mencegah ID duplikat
      * saat insert banyak baris sekaligus/batch).
      */
-    private array $idCounters = []; 
+    private array $idCounters = [];
 
     private function generateId(string $table, string $prefix): string
     {
@@ -28,7 +29,7 @@ class KonsultasiController extends Controller
             $this->idCounters[$prefix] = $last ? ((int) substr($last, strlen($prefix))) : 0;
         }
 
-        $this->idCounters[$prefix]++; 
+        $this->idCounters[$prefix]++;
 
         return $prefix . str_pad($this->idCounters[$prefix], 4, '0', STR_PAD_LEFT);
     }
@@ -40,8 +41,18 @@ class KonsultasiController extends Controller
     {
         $riwayat = DB::table($this->tableKonsultasi . ' as k')
             ->leftJoin($this->tableHasil . ' as h', 'h.konsultasi_id', '=', 'k.id')
-            ->select('k.*', DB::raw('COUNT(h.id) as jumlah_diagnosa'))
-            ->groupBy('k.id', 'k.nama_pasien', 'k.created_at', 'k.updated_at')
+            ->leftJoin($this->tableSapi . ' as s', 's.id', '=', 'k.sapi_id')
+            ->select(
+                'k.*',
+                's.nm_sapi',
+                's.jenis_kelamin',
+                's.warna',
+                DB::raw('COUNT(h.id) as jumlah_diagnosa')
+            )
+            ->groupBy(
+                'k.id', 'k.nama_pasien', 'k.sapi_id', 'k.created_at', 'k.updated_at',
+                's.nm_sapi', 's.jenis_kelamin', 's.warna'
+            )
             ->orderByDesc('k.created_at')
             ->get();
 
@@ -49,7 +60,8 @@ class KonsultasiController extends Controller
     }
 
     /**
-     * Tampilkan form diagnosa (daftar gejala dinamis dari tb_gejala).
+     * Tampilkan form diagnosa (daftar gejala dinamis dari tb_gejala,
+     * dan daftar sapi untuk dropdown "sapi yang diperiksa" - opsional).
      */
     public function create()
     {
@@ -57,7 +69,11 @@ class KonsultasiController extends Controller
             ->orderBy('code_gejala')
             ->get();
 
-        return view('Konsultasi.KonsultasiForm', compact('gejala'));
+        $sapi = DB::table($this->tableSapi)
+            ->orderBy('nm_sapi')
+            ->get();
+
+        return view('Konsultasi.KonsultasiForm', compact('gejala', 'sapi'));
     }
 
     /**
@@ -67,6 +83,7 @@ class KonsultasiController extends Controller
     {
         $validated = $request->validate([
             'nama_pasien' => 'nullable|string|max:150',
+            'sapi_id'     => 'nullable|string|exists:tb_sapi,id',   // opsional
             'cf'          => 'nullable|array',
             'cf.*'        => 'numeric|min:0|max:1',
         ]);
@@ -86,6 +103,7 @@ class KonsultasiController extends Controller
         DB::table($this->tableKonsultasi)->insert([
             'id'          => $konsultasiId,
             'nama_pasien' => $validated['nama_pasien'] ?? null,
+            'sapi_id'     => $validated['sapi_id'] ?? null,   // null = konsultasi umum (tanpa sapi)
             'created_at'  => now(),
             'updated_at'  => now(),
         ]);
@@ -165,6 +183,11 @@ class KonsultasiController extends Controller
             ->orderByDesc('h.nilai_cf')
             ->get();
 
-        return view('Konsultasi.KonsultasiHasil', compact('konsultasi', 'hasil'));
+        // Sapi yang diperiksa (null kalau konsultasi tanpa sapi)
+        $sapi = $konsultasi->sapi_id
+            ? DB::table($this->tableSapi)->where('id', $konsultasi->sapi_id)->first()
+            : null;
+
+        return view('Konsultasi.KonsultasiHasil', compact('konsultasi', 'hasil', 'sapi'));
     }
 }
